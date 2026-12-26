@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="900" viewBox="0 0 1360 900" role="img" aria-label="OAuth 2.0 OIDC and SAML Identity Security Verifier System Architecture">
+  <rect x="0" y="0" width="1360" height="900" rx="18" fill="#070b14"/>
+  <rect x="18" y="18" width="1324" height="864" rx="14" fill="#0b1222" stroke="#1e293b" stroke-width="2"/>
+
+  <!-- Header -->
+  <text x="46" y="58" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="700">OAuth 2.0, OIDC &amp; SAML Identity Verifier — Architecture</text>
+  <text x="46" y="84" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="13.5">Ephemeral RSA/PKCE/XML-DSig Primitives · Differential Protocol Replay · AST Handler Auditor · Auto-Patcher &amp; SARIF v2.1.0</text>
+
+  <rect x="854" y="34" width="224" height="40" rx="20" fill="#0f2942" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="966" y="59" fill="#7dd3fc" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" text-anchor="middle">8 EXPLOITS · 3 BASELINES</text>
+
+  <rect x="1092" y="34" width="222" height="40" rx="20" fill="#064e3b" stroke="#10b981" stroke-width="1.5"/>
+  <text x="1203" y="59" fill="#34d399" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" text-anchor="middle">FIX: 8 -&gt; 0 (7/7 TESTS)</text>
+
+  <line x1="46" y1="104" x2="1314" y2="104" stroke="#1e293b" stroke-width="1.5"/>
+
+  <!-- Stage 1 -->
+  <text x="46" y="130" fill="#38bdf8" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="1.2">STAGE 1 · EPHEMERAL CRYPTOGRAPHY, ADAPTER ENGINE &amp; AST AUDIT</text>
+
+  <rect x="46" y="144" width="615" height="122" rx="10" fill="#111b30" stroke="#334155" stroke-width="1.5"/>
+  <text x="66" y="172" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700">Crypto Primitives &amp; Protocol Adapters (crypto_utils.py, adapters.py)</text>
+  <text x="66" y="195" fill="#7dd3fc" font-family="Consolas, monospace" font-size="12.5">EphemeralIdpKeys.generate() + AdapterPolicy  --&gt;  SsoProtocolAdapter</text>
+  <text x="66" y="218" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="13">• Generates runtime RSA-2048 keys, HMAC keystore, PKCE S256 &amp; XML-DSig</text>
+  <text x="66" y="239" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="13">• Evaluates OAuth2 callbacks, OIDC JWT signatures/claims, and SAML XML</text>
+  <text x="66" y="258" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">• Zero hardcoded private keys on disk for secret-scanner clean repos</text>
+
+  <rect x="699" y="144" width="615" height="122" rx="10" fill="#111b30" stroke="#334155" stroke-width="1.5"/>
+  <text x="719" y="172" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700">Static AST Handler &amp; Policy Auditor (static_auditor.py)</text>
+  <text x="719" y="195" fill="#c4b5fd" font-family="Consolas, monospace" font-size="12.5">sso_policy.json + app/**/*.py  --&gt;  audit_python_source()</text>
+  <text x="719" y="218" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="13">• Inspects CSRF, redirect_uri, PKCE, JWT alg list, kid, and XSW policy flags</text>
+  <text x="719" y="239" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="13">• AST detects redirect.startswith, verify_signature=False, .find('.//Assertion')</text>
+  <text x="719" y="258" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">• Attaches exact file:line locations for targeted diffs &amp; SARIF results</text>
+
+  <!-- Stage 1 -> Stage 2 Arrows -->
+  <line x1="353" y1="266" x2="256" y2="314" stroke="#38bdf8" stroke-width="2"/>
+  <polygon points="251,320 255,308 265,315" fill="#38bdf8"/>
+  <line x1="680" y1="266" x2="680" y2="314" stroke="#10b981" stroke-width="2"/>
+  <polygon points="680,320 674,310 686,310" fill="#10b981"/>
+  <line x1="1006" y1="266" x2="1104" y2="314" stroke="#f59e0b" stroke-width="2"/>
+  <polygon points="1110,320 1098,318 1104,307" fill="#f59e0b"/>
+
+  <!-- Stage 2 -->
+  <text x="46" y="308" fill="#38bdf8" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="1.2">STAGE 2 · DIFFERENTIAL EXPLOIT REPLAY, BASELINE LOGINS &amp; AUTO-PATCHING</text>
+
+  <!-- Column 1: Attack Vectors -->
+  <rect x="46" y="322" width="405" height="270" rx="12" fill="#0f172a" stroke="#f43f5e" stroke-width="2"/>
+  <text x="66" y="352" fill="#fb7185" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700">1. Protocol Attack Suite (8 Vectors)</text>
+  <line x1="66" y1="364" x2="431" y2="364" stroke="#1e293b" stroke-width="1"/>
+
+  <rect x="66" y="378" width="84" height="20" rx="4" fill="#4c0519" stroke="#f43f5e" stroke-width="1"/>
+  <text x="108" y="392" fill="#fda4af" font-family="Consolas, monospace" font-size="11" font-weight="700" text-anchor="middle">CRITICAL</text>
+  <text x="160" y="392" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">SSO-002: redirect_uri prefix bypass</text>
+
+  <rect x="66" y="408" width="84" height="20" rx="4" fill="#4c0519" stroke="#f43f5e" stroke-width="1"/>
+  <text x="108" y="422" fill="#fda4af" font-family="Consolas, monospace" font-size="11" font-weight="700" text-anchor="middle">CRITICAL</text>
+  <text x="160" y="422" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">SSO-004: RS256 -&gt; HS256 key confusion</text>
+
+  <rect x="66" y="438" width="84" height="20" rx="4" fill="#4c0519" stroke="#f43f5e" stroke-width="1"/>
+  <text x="108" y="452" fill="#fda4af" font-family="Consolas, monospace" font-size="11" font-weight="700" text-anchor="middle">CRITICAL</text>
+  <text x="160" y="452" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">SSO-007: SAML XML Sig Wrapping (XSW)</text>
+
+  <rect x="66" y="468" width="84" height="20" rx="4" fill="#4c0519" stroke="#f43f5e" stroke-width="1"/>
+  <text x="108" y="482" fill="#fda4af" font-family="Consolas, monospace" font-size="11" font-weight="700" text-anchor="middle">CRITICAL</text>
+  <text x="160" y="482" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">SSO-008: Unsigned / foreign-SP SAML</text>
+
+  <rect x="66" y="498" width="84" height="20" rx="4" fill="#451a03" stroke="#f59e0b" stroke-width="1"/>
+  <text x="108" y="512" fill="#fcd34d" font-family="Consolas, monospace" font-size="11" font-weight="700" text-anchor="middle">HIGH</text>
+  <text x="160" y="512" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">SSO-001/003: Missing state &amp; PKCE plain</text>
+
+  <rect x="66" y="528" width="84" height="20" rx="4" fill="#451a03" stroke="#f59e0b" stroke-width="1"/>
+  <text x="108" y="542" fill="#fcd34d" font-family="Consolas, monospace" font-size="11" font-weight="700" text-anchor="middle">HIGH</text>
+  <text x="160" y="542" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">SSO-005/006: aud/iss &amp; kid traversal</text>
+
+  <text x="66" y="576" fill="#fda4af" font-family="Consolas, monospace" font-size="12">Proves principal forgery: admin / sysadmin</text>
+
+  <!-- Column 2: Baseline Flows -->
+  <rect x="477" y="322" width="405" height="270" rx="12" fill="#0f172a" stroke="#10b981" stroke-width="2"/>
+  <text x="497" y="352" fill="#34d399" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700">2. Valid SSO Login Baselines (3 Flows)</text>
+  <line x1="497" y1="364" x2="862" y2="364" stroke="#1e293b" stroke-width="1"/>
+
+  <text x="497" y="392" fill="#f1f5f9" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">OAuth 2.0 Code + PKCE S256 + state</text>
+  <text x="497" y="410" fill="#6ee7b7" font-family="Consolas, monospace" font-size="11.5">PASS -&gt; Verifies genuine SHA-256 verifier</text>
+
+  <text x="497" y="442" fill="#f1f5f9" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">OIDC RS256 ID Token + Claims</text>
+  <text x="497" y="460" fill="#6ee7b7" font-family="Consolas, monospace" font-size="11.5">PASS -&gt; Checks issuer, aud, nonce &amp; exp</text>
+
+  <text x="497" y="492" fill="#f1f5f9" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">Enveloped Signed SAML 2.0 Response</text>
+  <text x="497" y="510" fill="#6ee7b7" font-family="Consolas, monospace" font-size="11.5">PASS -&gt; Matches Assertion ID &amp; ACS Recipient</text>
+
+  <rect x="497" y="534" width="365" height="40" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+  <text x="679" y="559" fill="#6ee7b7" font-family="Consolas, monospace" font-size="12.5" font-weight="700" text-anchor="middle">Differential Guarantee: 3/3 Baselines Intact</text>
+
+  <!-- Column 3: Auto-Patcher -->
+  <rect x="908" y="322" width="406" height="270" rx="12" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
+  <text x="928" y="352" fill="#fbbf24" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700">3. Auto-Patcher &amp; Re-Replay Proof</text>
+  <line x1="928" y1="364" x2="1294" y2="364" stroke="#1e293b" stroke-width="1"/>
+
+  <text x="928" y="390" fill="#cbd5e1" font-family="Consolas, monospace" font-size="12">callback -&gt; hmac.compare_digest(state)</text>
+  <text x="928" y="416" fill="#cbd5e1" font-family="Consolas, monospace" font-size="12">.startswith() -&gt; exact allowlist urlsplit</text>
+  <text x="928" y="442" fill="#cbd5e1" font-family="Consolas, monospace" font-size="12">PKCE -&gt; enforce_pkce_s256 = True</text>
+  <text x="928" y="468" fill="#cbd5e1" font-family="Consolas, monospace" font-size="12">JWT algs -&gt; ['RS256'] + aud/iss/kid checks</text>
+  <text x="928" y="494" fill="#cbd5e1" font-family="Consolas, monospace" font-size="12">SAML XSW -&gt; single ./Assertion + ID binding</text>
+  <text x="928" y="520" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">Emits diffs for sso_policy.json + handlers.py</text>
+
+  <rect x="928" y="544" width="366" height="36" rx="6" fill="#172554" stroke="#38bdf8" stroke-width="1"/>
+  <text x="1111" y="567" fill="#93c5fd" font-family="Consolas, monospace" font-size="12.5" font-weight="700" text-anchor="middle">Post-Fix Proof: 8 -&gt; 0 Bypasses · 12 -&gt; 0 Static</text>
+
+  <!-- Stage 2 -> Stage 3 Arrows -->
+  <line x1="248" y1="592" x2="248" y2="634" stroke="#475569" stroke-width="2"/>
+  <polygon points="248,640 242,630 254,630" fill="#475569"/>
+  <line x1="680" y1="592" x2="680" y2="634" stroke="#475569" stroke-width="2"/>
+  <polygon points="680,640 674,630 686,630" fill="#475569"/>
+  <line x1="1111" y1="592" x2="1111" y2="634" stroke="#475569" stroke-width="2"/>
+  <polygon points="1111,640 1105,630 1117,630" fill="#475569"/>
+
+  <!-- Stage 3 -->
+  <text x="46" y="630" fill="#10b981" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="1.2">STAGE 3 · VERIFIED BENCHMARKS, SARIF V2.1.0 &amp; INTERACTIVE WORKBENCH UI</text>
+
+  <rect x="46" y="644" width="615" height="156" rx="10" fill="#111b30" stroke="#10b981" stroke-width="1.5"/>
+  <text x="66" y="672" fill="#34d399" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700">Measured Benchmark Results (datasets/ &amp; pytest)</text>
+  <line x1="66" y1="684" x2="641" y2="684" stroke="#1e293b" stroke-width="1"/>
+  <text x="66" y="708" fill="#f1f5f9" font-family="Consolas, monospace" font-size="12">vulnerable_sso  : 8/8 Exploitable · 12 Static Findings · 0.0% Score</text>
+  <text x="66" y="732" fill="#34d399" font-family="Consolas, monospace" font-size="12">after_auto_patch: 0/8 Exploitable (8 -&gt; 0 Crit/High) · 0 Static · 3/3 Pass</text>
+  <text x="66" y="756" fill="#cbd5e1" font-family="Consolas, monospace" font-size="12">hardened_sso    : 0/8 Exploitable · 8/8 Blocked · 100.0% Score · PASS</text>
+  <text x="66" y="780" fill="#94a3b8" font-family="Consolas, monospace" font-size="12">test_suite_ci   : 7/7 pytest PASS · live HTTP probe 200 OK · sso-ci.yml</text>
+
+  <rect x="699" y="644" width="295" height="72" rx="10" fill="#111b30" stroke="#334155" stroke-width="1.5"/>
+  <text x="717" y="672" fill="#fcd34d" font-family="Segoe UI, Arial, sans-serif" font-size="16.5" font-weight="700">SARIF v2.1.0 &amp; CLI Gate</text>
+  <text x="717" y="695" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">sso-audit scan/fix with file:line results</text>
+
+  <rect x="1019" y="644" width="295" height="72" rx="10" fill="#111b30" stroke="#334155" stroke-width="1.5"/>
+  <text x="1037" y="672" fill="#38bdf8" font-family="Segoe UI, Arial, sans-serif" font-size="16.5" font-weight="700">FastAPI Workbench UI</text>
+  <text x="1037" y="695" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">Attack trace table, diffs &amp; control toggles</text>
+
+  <rect x="699" y="728" width="295" height="72" rx="10" fill="#111b30" stroke="#334155" stroke-width="1.5"/>
+  <text x="717" y="756" fill="#c4b5fd" font-family="Segoe UI, Arial, sans-serif" font-size="16.5" font-weight="700">Unified Patch Diffs</text>
+  <text x="717" y="779" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">Patches sso_policy.json &amp; Python handlers</text>
+
+  <rect x="1019" y="728" width="295" height="72" rx="10" fill="#111b30" stroke="#334155" stroke-width="1.5"/>
+  <text x="1037" y="756" fill="#34d399" font-family="Segoe UI, Arial, sans-serif" font-size="16.5" font-weight="700">GitHub Actions CI</text>
+  <text x="1037" y="779" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">SHA-pinned sso-ci.yml gate on push &amp; PRs</text>
+
+  <!-- Footer -->
+  <rect x="46" y="816" width="1268" height="48" rx="10" fill="#0f1c2e" stroke="#1e3a5f" stroke-width="1.5"/>
+  <text x="66" y="845" fill="#38bdf8" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">ARCHITECTURE SUMMARY:</text>
+  <text x="242" y="845" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="13">Replays 8 live OAuth2, OIDC RS256/HS256, and SAML XML Signature Wrapping exploits alongside valid login baselines, proving 8 -&gt; 0 bypasses.</text>
+</svg>

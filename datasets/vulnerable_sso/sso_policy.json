@@ -1,0 +1,23 @@
+{
+  "profile_name": "vulnerable_sso_app",
+  "enforce_state_csrf": false,
+  "strict_redirect_exact_match": false,
+  "allowed_redirect_uris": [
+    "https://app.corp.test/sso/callback"
+  ],
+  "enforce_pkce_s256": false,
+  "allowed_jwt_algorithms": [
+    "RS256",
+    "HS256",
+    "none"
+  ],
+  "verify_oidc_claims": false,
+  "strict_kid_allowlist": false,
+  "expected_client_id": "corp-web-portal",
+  "expected_issuer": "https://idp.corp.test",
+  "saml_require_signature": false,
+  "saml_enforce_xsw_guard": false,
+  "saml_verify_recipient_and_expiry": false,
+  "expected_sp_entity_id": "https://app.corp.test",
+  "expected_acs_url": "https://app.corp.test/sso/acs"
+}

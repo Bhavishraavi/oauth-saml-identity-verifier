@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OAuth 2.0 / OIDC / SAML Identity Verifier Workbench</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0e1729;
+      --panel-alt: #131f36;
+      --border: #1e2d4a;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --emerald: #10b981;
+      --rose: #f43f5e;
+      --amber: #f59e0b;
+      --violet: #a78bfa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #0c1424 0%, #070b14 100%);
+      padding: 20px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    h1 { margin: 0; font-size: 1.35rem; }
+    .subtitle { color: var(--muted); font-size: 0.88rem; margin-top: 2px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    select, button {
+      background: var(--panel-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    button.primary { background: #0369a1; border-color: #38bdf8; font-weight: 600; }
+    button.success { background: #065f46; border-color: #10b981; font-weight: 600; }
+    button:hover { filter: brightness(1.12); }
+    main { max-width: 1360px; margin: 0 auto; padding: 22px 28px 48px; }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .metric-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .metric-val { font-size: 1.85rem; font-weight: 700; margin-top: 4px; }
+    .val-rose { color: #fb7185; }
+    .val-emerald { color: #34d399; }
+    .val-cyan { color: var(--cyan); }
+    .val-amber { color: #fbbf24; }
+    .section-title {
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--cyan);
+      margin: 22px 0 10px;
+      font-weight: 700;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+      font-size: 0.85rem;
+    }
+    th { background: var(--panel-alt); color: var(--muted); font-size: 0.76rem; text-transform: uppercase; }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      font-family: Consolas, monospace;
+    }
+    .badge-vuln { background: #4c0519; color: #fda4af; border: 1px solid #f43f5e; }
+    .badge-safe { background: #064e3b; color: #6ee7b7; border: 1px solid #10b981; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+    label.toggle {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 7px 0;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    pre {
+      background: #060b14;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      overflow-x: auto;
+      font-family: Consolas, monospace;
+      font-size: 0.8rem;
+      max-height: 360px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>OAuth 2.0 / OIDC / SAML Identity Verifier Workbench</h1>
+      <div class="subtitle">Differential Protocol Replay (PKCE · JWT RS256/HS256 · SAML XSW) · AST Handler Audit · Auto-Patch Proof</div>
+    </div>
+    <div class="controls">
+      <select id="targetSelect"></select>
+      <button class="primary" onclick="runScan()">Run Protocol Replay</button>
+      <button class="success" onclick="runFix()">Auto-Patch &amp; Prove (N -&gt; 0)</button>
+      <button onclick="viewSarif()">Export SARIF v2.1.0</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="metrics-grid" id="metricsGrid"></div>
+
+    <div class="section-title">Protocol Attack Vector Results (SSO-001 to SSO-008)</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Rule &amp; Protocol</th>
+          <th>Severity</th>
+          <th>Status</th>
+          <th>Attack Vector Payload</th>
+          <th>Adapter Decision &amp; Remediation</th>
+        </tr>
+      </thead>
+      <tbody id="exploitBody"></tbody>
+    </table>
+
+    <div class="grid-2" style="margin-top:20px;">
+      <div>
+        <div class="section-title">Baseline SSO Login Flows (Sanity Check)</div>
+        <table>
+          <thead><tr><th>Flow</th><th>Status</th><th>Principal</th></tr></thead>
+          <tbody id="baselineBody"></tbody>
+        </table>
+      </div>
+      <div>
+        <div class="section-title">Static AST &amp; Policy Findings</div>
+        <table>
+          <thead><tr><th>Rule</th><th>Location</th><th>Issue</th></tr></thead>
+          <tbody id="staticBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="fixSection" style="display:none;">
+      <div class="section-title">Automated Remediation &amp; Before/After Verification</div>
+      <div class="card" id="fixSummary"></div>
+      <div id="fixDiffs"></div>
+    </div>
+
+    <div id="sarifSection" style="display:none;">
+      <div class="section-title">SARIF v2.1.0 Output</div>
+      <pre id="sarifPre"></pre>
+    </div>
+
+    <div class="section-title">Interactive Federation Guardrail Sandbox</div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="metric-label" style="margin-bottom:8px;">Toggle Hardening Controls Live</div>
+        <label class="toggle"><input type="checkbox" id="f_state" /> Enforce OAuth CSRF <code>state</code> (<code>SSO-001</code>)</label>
+        <label class="toggle"><input type="checkbox" id="f_redir" /> Exact <code>redirect_uri</code> URL Matching (<code>SSO-002</code>)</label>
+        <label class="toggle"><input type="checkbox" id="f_pkce" /> Enforce PKCE <code>S256</code> Only (<code>SSO-003</code>)</label>
+        <label class="toggle"><input type="checkbox" id="f_rs256" /> Pin JWT Allowed Algorithm to <code>RS256</code> Only (<code>SSO-004</code>)</label>
+        <label class="toggle"><input type="checkbox" id="f_claims" /> Verify OIDC <code>aud</code>, <code>iss</code>, <code>nonce</code>, <code>exp</code> (<code>SSO-005</code>)</label>
+        <label class="toggle"><input type="checkbox" id="f_kid" /> Strict <code>kid</code> Keystore Allowlist (<code>SSO-006</code>)</label>
+        <label class="toggle"><input type="checkbox" id="f_xsw" /> Enable SAML XSW Single-Assertion Guard (<code>SSO-007</code>)</label>
+        <label class="toggle"><input type="checkbox" id="f_saml_sig" /> Require SAML Signature + Recipient/Expiry (<code>SSO-008</code>)</label>
+        <button class="primary" style="margin-top:10px;" onclick="runSandbox()">Re-Run Protocol Exploits on Policy</button>
+      </div>
+      <div class="card">
+        <div class="metric-label">Live Sandbox Evaluation Output</div>
+        <pre id="sandboxOut" style="min-height:270px;">Toggle flags and click "Re-Run Protocol Exploits on Policy" to watch bypasses turn into blocks.</pre>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    async function init() {
+      const res = await fetch('/api/targets');
+      const data = await res.json();
+      document.getElementById('targetSelect').innerHTML = data.targets.map(
+        t => `<option value="${t.id}">${t.label}</option>`
+      ).join('');
+      await runScan();
+    }
+
+    async function runScan() {
+      const target = document.getElementById('targetSelect').value;
+      const res = await fetch(`/api/scan?target=${encodeURIComponent(target)}`);
+      const report = await res.json();
+      renderReport(report);
+    }
+
+    function renderReport(r) {
+      const m = r.metrics;
+      const cards = [
+        { label: 'Exploit Vectors Tested', val: m.total_attack_vectors, cls: 'val-cyan' },
+        { label: 'Active Auth Bypasses', val: m.exploitable_vectors, cls: m.exploitable_vectors > 0 ? 'val-rose' : 'val-emerald' },
+        { label: 'Legit Logins Passing', val: `${m.baseline_flows_passed}/${m.baseline_flows_total}`, cls: 'val-emerald' },
+        { label: 'AST + Policy Findings', val: m.static_findings_count, cls: m.static_findings_count > 0 ? 'val-amber' : 'val-emerald' },
+        { label: 'Federation Hardening Score', val: `${m.security_score_pct}%`, cls: m.security_score_pct === 100 ? 'val-emerald' : 'val-rose' },
+      ];
+      document.getElementById('metricsGrid').innerHTML = cards.map(c =>
+        `<div class="card"><div class="metric-label">${c.label}</div><div class="metric-val ${c.cls}">${c.val}</div></div>`
+      ).join('');
+
+      document.getElementById('exploitBody').innerHTML = r.exploit_results.map(e => {
+        const badge = e.vulnerable
+          ? '<span class="badge badge-vuln">BYPASS_SUCCEEDED</span>'
+          : '<span class="badge badge-safe">BLOCKED</span>';
+        const forged = e.forged_principal ? `<div style="color:#fda4af;font-size:0.78rem;">Forged principal: ${e.forged_principal}</div>` : '';
+        return `
+          <tr>
+            <td><strong>${e.rule_id}</strong><br/><span style="color:#94a3b8">${e.protocol} · ${e.cwe}</span></td>
+            <td><strong>${e.severity}</strong></td>
+            <td>${badge}</td>
+            <td><code>${e.attack_payload_summary}</code>${forged}</td>
+            <td>${e.adapter_decision}<br/><span style="color:#94a3b8;font-size:0.79rem;">Fix: ${e.remediation}</span></td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('baselineBody').innerHTML = r.baseline_results.map(b => `
+        <tr>
+          <td>${b.flow_name}</td>
+          <td>${b.passed ? '<span class="badge badge-safe">PASS</span>' : '<span class="badge badge-vuln">FAIL</span>'}</td>
+          <td><code>${b.principal || '-'}</code></td>
+        </tr>
+      `).join('');
+
+      document.getElementById('staticBody').innerHTML = r.static_findings.length
+        ? r.static_findings.map(s => `
+            <tr><td><strong>${s.rule_id}</strong></td><td><code>${s.file}:${s.line}</code></td><td>${s.message}</td></tr>
+          `).join('')
+        : '<tr><td colspan="3" style="color:#34d399;">Zero insecure AST or policy flags detected.</td></tr>';
+    }
+
+    async function runFix() {
+      const target = document.getElementById('targetSelect').value;
+      const res = await fetch(`/api/fix?target=${encodeURIComponent(target)}`);
+      const data = await res.json();
+      document.getElementById('fixSection').style.display = 'block';
+      document.getElementById('fixSummary').innerHTML = `
+        <strong>Differential Proof Complete:</strong>
+        Bypasses <strong>${data.before.exploitable_vectors} -&gt; ${data.after.exploitable_vectors}</strong> ·
+        Static Findings <strong>${data.before.static_findings_count} -&gt; ${data.after.static_findings_count}</strong> ·
+        Baseline Logins Preserved: <strong>${data.after.baseline_flows_passed}/${data.after.baseline_flows_total}</strong>
+      `;
+      document.getElementById('fixDiffs').innerHTML = data.patches.map(p =>
+        `<div class="card" style="margin-top:12px;"><strong>${p.file}</strong> (${p.rule_ids}) — ${p.description}<pre>${escapeHtml(p.unified_diff)}</pre></div>`
+      ).join('');
+    }
+
+    async function viewSarif() {
+      const target = document.getElementById('targetSelect').value;
+      const res = await fetch(`/api/sarif?target=${encodeURIComponent(target)}`);
+      document.getElementById('sarifSection').style.display = 'block';
+      document.getElementById('sarifPre').textContent = JSON.stringify(await res.json(), null, 2);
+    }
+
+    async function runSandbox() {
+      const policy = {
+        profile_name: 'sandbox_custom',
+        enforce_state_csrf: document.getElementById('f_state').checked,
+        strict_redirect_exact_match: document.getElementById('f_redir').checked,
+        enforce_pkce_s256: document.getElementById('f_pkce').checked,
+        allowed_jwt_algorithms: document.getElementById('f_rs256').checked ? ['RS256'] : ['RS256', 'HS256', 'none'],
+        verify_oidc_claims: document.getElementById('f_claims').checked,
+        strict_kid_allowlist: document.getElementById('f_kid').checked,
+        saml_require_signature: document.getElementById('f_saml_sig').checked,
+        saml_enforce_xsw_guard: document.getElementById('f_xsw').checked,
+        saml_verify_recipient_and_expiry: document.getElementById('f_saml_sig').checked,
+      };
+      const res = await fetch('/api/sandbox', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ policy }),
+      });
+      const out = await res.json();
+      document.getElementById('sandboxOut').textContent = JSON.stringify(out.metrics, null, 2) + '\n\n' +
+        out.exploit_results.map(e => `${e.rule_id}: ${e.vulnerable ? 'BYPASS' : 'BLOCKED'} (${e.title})`).join('\n');
+    }
+
+    function escapeHtml(text) {
+      return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    init();
+  </script>
+</body>
+</html>

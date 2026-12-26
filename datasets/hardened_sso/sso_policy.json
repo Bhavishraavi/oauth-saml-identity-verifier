@@ -1,0 +1,21 @@
+{
+  "profile_name": "hardened_sso_app",
+  "enforce_state_csrf": true,
+  "strict_redirect_exact_match": true,
+  "allowed_redirect_uris": [
+    "https://app.corp.test/sso/callback"
+  ],
+  "enforce_pkce_s256": true,
+  "allowed_jwt_algorithms": [
+    "RS256"
+  ],
+  "verify_oidc_claims": true,
+  "strict_kid_allowlist": true,
+  "expected_client_id": "corp-web-portal",
+  "expected_issuer": "https://idp.corp.test",
+  "saml_require_signature": true,
+  "saml_enforce_xsw_guard": true,
+  "saml_verify_recipient_and_expiry": true,
+  "expected_sp_entity_id": "https://app.corp.test",
+  "expected_acs_url": "https://app.corp.test/sso/acs"
+}
